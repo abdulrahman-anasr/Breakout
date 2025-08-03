@@ -2,18 +2,25 @@
 #include <iostream>
 #include <glad/glad.h>
 #include <GLFW/glfw3.h>
+#include <irrKlang.h>
+#include <ft2build.h>
+#include FT_FREETYPE_H
+
 #include "stb_image.h"
 #include <tuple>
 #include <glm/glm.hpp>
 #include <glm/gtc/matrix_transform.hpp>
 #include <glm/gtc/type_ptr.hpp>
-
+#include "Powerups.h"
 #include "ResourceManager.h"
 #include "SpriteRenderer.h"
 #include "GameLevel.h"
 #include "BallObject.h"
 #include "ParticleGenerator.h"
 #include "PostProcessing.h"
+#include "TextRenderer.h"
+
+using namespace irrklang;
 
 enum Direction {
 	UP,
@@ -38,10 +45,16 @@ class Game {
 public:
 	GameState mState;
 	bool mKeys[1024];
+	bool mKeysProcessed[1024];
 	unsigned int mWidth, mHeight;
+
+	std::vector<PowerUp> mPowerups;
+
 
 	std::vector<GameLevel> mLevels;
 	unsigned int mLevel;
+
+	unsigned int mLives;
 
 	Game(unsigned int width, unsigned int height);
 	
@@ -60,5 +73,9 @@ public:
 	void resetLevel();
 
 	void resetPlayer();
+
+	void spawnPowerups(GameObject& block);
+
+	void updatePowerups(float deltaTime);
 
 };

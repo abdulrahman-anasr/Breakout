@@ -28,10 +28,12 @@
     <ClInclude Include="Model.h" />
     <ClInclude Include="ParticleGenerator.h" />
     <ClInclude Include="PostProcessing.h" />
+    <ClInclude Include="Powerups.h" />
     <ClInclude Include="ResourceManager.h" />
     <ClInclude Include="Shader.h" />
     <ClInclude Include="SpriteRenderer.h" />
     <ClInclude Include="stb_image.h" />
+    <ClInclude Include="TextRenderer.h" />
     <ClInclude Include="Texture2D.h" />
   </ItemGroup>
   <ItemGroup>
@@ -47,6 +49,7 @@
     <ClCompile Include="Shader.cpp" />
     <ClCompile Include="SpriteRenderer.cpp" />
     <ClCompile Include="stb_image.cpp" />
+    <ClCompile Include="TextRenderer.cpp" />
     <ClCompile Include="Texture2D.cpp" />
   </ItemGroup>
   <ItemGroup>
@@ -56,6 +59,8 @@
     <None Include="postprocessing.vs" />
     <None Include="spriteShader.fs" />
     <None Include="spriteShader.vs" />
+    <None Include="text.fs" />
+    <None Include="text.vs" />
   </ItemGroup>
   <PropertyGroup Label="Globals">
     <VCProjectVersion>17.0</VCProjectVersion>
@@ -110,20 +115,20 @@
   </ImportGroup>
   <PropertyGroup Label="UserMacros" />
   <PropertyGroup Condition="'$(Configuration)|$(Platform)'=='Release|x64'">
-    <IncludePath>C:\Users\abdel\Documents\libraries\glfw-3.4.bin.WIN64\glfw-3.4.bin.WIN64\include;C:\Users\abdel\Documents\libraries\glfw-3.4.bin.WIN64\glfw-3.4.bin.WIN64\include;$(IncludePath)</IncludePath>
-    <LibraryPath>C:\Users\abdel\Desktop\my stuff\Programming &amp; Development\Game Development\Learning\Learn-OpenGL\External Libraries\Assimp\lib;C:\Users\abdel\Documents\libraries\glfw-3.4.bin.WIN64\glfw-3.4.bin.WIN64\lib-vc2022;C:\Users\abdel\Documents\libraries\glfw-3.4.bin.WIN64\glfw-3.4.bin.WIN64\lib-vc2022;$(LibraryPath)</LibraryPath>
+    <IncludePath>C:\Program Files\freetype-2.13.3\include;C:\Program Files\irrKlang\include;C:\Users\abdel\Documents\libraries\glfw-3.4.bin.WIN64\glfw-3.4.bin.WIN64\include;C:\Users\abdel\Documents\libraries\glfw-3.4.bin.WIN64\glfw-3.4.bin.WIN64\include;$(IncludePath)</IncludePath>
+    <LibraryPath>C:\Program Files\freetype-2.13.3\objs\x64\Debug;C:\Program Files\irrKlang\lib\Winx64-visualStudio;C:\Users\abdel\Desktop\my stuff\Programming &amp; Development\Game Development\Learning\Learn-OpenGL\External Libraries\Assimp\lib;C:\Users\abdel\Documents\libraries\glfw-3.4.bin.WIN64\glfw-3.4.bin.WIN64\lib-vc2022;C:\Users\abdel\Documents\libraries\glfw-3.4.bin.WIN64\glfw-3.4.bin.WIN64\lib-vc2022;$(LibraryPath)</LibraryPath>
   </PropertyGroup>
   <PropertyGroup Condition="'$(Configuration)|$(Platform)'=='Debug|Win32'">
-    <IncludePath>C:\Users\abdel\Documents\libraries\glfw-3.4.bin.WIN64\glfw-3.4.bin.WIN64\include;$(VC_IncludePath);$(WindowsSDK_IncludePath);</IncludePath>
-    <LibraryPath>C:\Users\abdel\Desktop\my stuff\Programming &amp; Development\Game Development\Learning\Learn-OpenGL\External Libraries\Assimp\lib;C:\Users\abdel\Documents\libraries\glfw-3.4.bin.WIN64\glfw-3.4.bin.WIN64\lib-vc2022;$(VC_LibraryPath_x86);$(WindowsSDK_LibraryPath_x86)</LibraryPath>
+    <IncludePath>C:\Program Files\freetype-2.13.3\include;C:\Program Files\irrKlang\include;C:\Users\abdel\Documents\libraries\glfw-3.4.bin.WIN64\glfw-3.4.bin.WIN64\include;$(VC_IncludePath);$(WindowsSDK_IncludePath);</IncludePath>
+    <LibraryPath>C:\Program Files\freetype-2.13.3\objs\x64\Debug;C:\Program Files\irrKlang\lib\Winx64-visualStudio;C:\Users\abdel\Desktop\my stuff\Programming &amp; Development\Game Development\Learning\Learn-OpenGL\External Libraries\Assimp\lib;C:\Users\abdel\Documents\libraries\glfw-3.4.bin.WIN64\glfw-3.4.bin.WIN64\lib-vc2022;$(VC_LibraryPath_x86);$(WindowsSDK_LibraryPath_x86)</LibraryPath>
   </PropertyGroup>
   <PropertyGroup Condition="'$(Configuration)|$(Platform)'=='Release|Win32'">
-    <IncludePath>C:\Users\abdel\Documents\libraries\glfw-3.4.bin.WIN64\glfw-3.4.bin.WIN64\include;$(VC_IncludePath);$(WindowsSDK_IncludePath);</IncludePath>
-    <LibraryPath>C:\Users\abdel\Desktop\my stuff\Programming &amp; Development\Game Development\Learning\Learn-OpenGL\External Libraries\Assimp\lib;C:\Users\abdel\Documents\libraries\glfw-3.4.bin.WIN64\glfw-3.4.bin.WIN64\lib-vc2022;$(VC_LibraryPath_x86);$(WindowsSDK_LibraryPath_x86)</LibraryPath>
+    <IncludePath>C:\Program Files\freetype-2.13.3\include;C:\Program Files\irrKlang\include;C:\Users\abdel\Documents\libraries\glfw-3.4.bin.WIN64\glfw-3.4.bin.WIN64\include;$(VC_IncludePath);$(WindowsSDK_IncludePath);</IncludePath>
+    <LibraryPath>C:\Program Files\freetype-2.13.3\objs\x64\Debug;C:\Program Files\irrKlang\lib\Winx64-visualStudio;C:\Users\abdel\Desktop\my stuff\Programming &amp; Development\Game Development\Learning\Learn-OpenGL\External Libraries\Assimp\lib;C:\Users\abdel\Documents\libraries\glfw-3.4.bin.WIN64\glfw-3.4.bin.WIN64\lib-vc2022;$(VC_LibraryPath_x86);$(WindowsSDK_LibraryPath_x86)</LibraryPath>
   </PropertyGroup>
   <PropertyGroup Condition="'$(Configuration)|$(Platform)'=='Debug|x64'">
-    <IncludePath>C:\Users\abdel\Documents\libraries\glfw-3.4.bin.WIN64\glfw-3.4.bin.WIN64\include;$(VC_IncludePath);$(WindowsSDK_IncludePath);</IncludePath>
-    <LibraryPath>C:\Users\abdel\Desktop\my stuff\Programming &amp; Development\Game Development\Learning\Learn-OpenGL\External Libraries\Assimp\lib;C:\Users\abdel\Documents\libraries\glfw-3.4.bin.WIN64\glfw-3.4.bin.WIN64\lib-vc2022;$(VC_LibraryPath_x64);$(WindowsSDK_LibraryPath_x64)</LibraryPath>
+    <IncludePath>C:\Program Files\freetype-2.13.3\include;C:\Program Files\irrKlang\include;C:\Users\abdel\Documents\libraries\glfw-3.4.bin.WIN64\glfw-3.4.bin.WIN64\include;$(VC_IncludePath);$(WindowsSDK_IncludePath);</IncludePath>
+    <LibraryPath>C:\Program Files\freetype-2.13.3\objs\x64\Debug;C:\Program Files\irrKlang\lib\Winx64-visualStudio;C:\Users\abdel\Desktop\my stuff\Programming &amp; Development\Game Development\Learning\Learn-OpenGL\External Libraries\Assimp\lib;C:\Users\abdel\Documents\libraries\glfw-3.4.bin.WIN64\glfw-3.4.bin.WIN64\lib-vc2022;$(VC_LibraryPath_x64);$(WindowsSDK_LibraryPath_x64)</LibraryPath>
   </PropertyGroup>
   <ItemDefinitionGroup Condition="'$(Configuration)|$(Platform)'=='Debug|Win32'">
     <ClCompile>
@@ -131,12 +136,14 @@
       <SDLCheck>true</SDLCheck>
       <PreprocessorDefinitions>WIN32;_DEBUG;_CONSOLE;%(PreprocessorDefinitions)</PreprocessorDefinitions>
       <ConformanceMode>true</ConformanceMode>
-      <AdditionalIncludeDirectories>C:\Users\abdel\Desktop\my stuff\Programming &amp; Development\Game Development\Learning\Learn-OpenGL\External Libraries\Assimp\include;C:\Users\abdel\Desktop\my stuff\Programming &amp; Development\Game Development\Learning\Learn-OpenGL\glm;</AdditionalIncludeDirectories>
+      <AdditionalIncludeDirectories>C:\Program Files\irrKlang\include;C:\Users\abdel\Desktop\my stuff\Programming &amp; Development\Game Development\Learning\Learn-OpenGL\External Libraries\Assimp\include;C:\Users\abdel\Desktop\my stuff\Programming &amp; Development\Game Development\Learning\Learn-OpenGL\glm;</AdditionalIncludeDirectories>
     </ClCompile>
     <Link>
       <SubSystem>Console</SubSystem>
       <GenerateDebugInformation>true</GenerateDebugInformation>
-      <AdditionalDependencies>glfw3.lib;opengl32.lib;assimp-vc143-mtd.lib;$(CoreLibraryDependencies);%(AdditionalDependencies)</AdditionalDependencies>
+      <AdditionalDependencies>glfw3.lib;opengl32.lib;freetype.lib;irrKlang.lib;assimp-vc143-mtd.lib;$(CoreLibraryDependencies);%(AdditionalDependencies)</AdditionalDependencies>
+      <AdditionalLibraryDirectories>C:\Program Files\irrKlang\lib\Winx64-visualStudio;%(AdditionalLibraryDirectories)</AdditionalLibraryDirectories>
+      <TargetMachine>MachineX64</TargetMachine>
     </Link>
   </ItemDefinitionGroup>
   <ItemDefinitionGroup Condition="'$(Configuration)|$(Platform)'=='Release|Win32'">
@@ -147,14 +154,16 @@
       <SDLCheck>true</SDLCheck>
       <PreprocessorDefinitions>WIN32;NDEBUG;_CONSOLE;%(PreprocessorDefinitions)</PreprocessorDefinitions>
       <ConformanceMode>true</ConformanceMode>
-      <AdditionalIncludeDirectories>C:\Users\abdel\Desktop\my stuff\Programming &amp; Development\Game Development\Learning\Learn-OpenGL\External Libraries\Assimp\include;C:\Users\abdel\Desktop\my stuff\Programming &amp; Development\Game Development\Learning\Learn-OpenGL\glm;</AdditionalIncludeDirectories>
+      <AdditionalIncludeDirectories>C:\Program Files\irrKlang\include;C:\Users\abdel\Desktop\my stuff\Programming &amp; Development\Game Development\Learning\Learn-OpenGL\External Libraries\Assimp\include;C:\Users\abdel\Desktop\my stuff\Programming &amp; Development\Game Development\Learning\Learn-OpenGL\glm;</AdditionalIncludeDirectories>
     </ClCompile>
     <Link>
       <SubSystem>Console</SubSystem>
       <EnableCOMDATFolding>true</EnableCOMDATFolding>
       <OptimizeReferences>true</OptimizeReferences>
       <GenerateDebugInformation>true</GenerateDebugInformation>
-      <AdditionalDependencies>glfw3.lib;opengl32.lib;assimp-vc143-mtd.lib;$(CoreLibraryDependencies);%(AdditionalDependencies)</AdditionalDependencies>
+      <AdditionalDependencies>glfw3.lib;opengl32.lib;freetype.lib;irrKlang.lib;assimp-vc143-mtd.lib;$(CoreLibraryDependencies);%(AdditionalDependencies)</AdditionalDependencies>
+      <AdditionalLibraryDirectories>C:\Program Files\irrKlang\lib\Winx64-visualStudio;%(AdditionalLibraryDirectories)</AdditionalLibraryDirectories>
+      <TargetMachine>MachineX64</TargetMachine>
     </Link>
   </ItemDefinitionGroup>
   <ItemDefinitionGroup Condition="'$(Configuration)|$(Platform)'=='Debug|x64'">
@@ -163,12 +172,13 @@
       <SDLCheck>true</SDLCheck>
       <PreprocessorDefinitions>_DEBUG;_CONSOLE;%(PreprocessorDefinitions)</PreprocessorDefinitions>
       <ConformanceMode>true</ConformanceMode>
-      <AdditionalIncludeDirectories>C:\Users\abdel\Desktop\my stuff\Programming &amp; Development\Game Development\Learning\Learn-OpenGL\External Libraries\Assimp\include;C:\Users\abdel\Desktop\my stuff\Programming &amp; Development\Game Development\Learning\Learn-OpenGL\glm;</AdditionalIncludeDirectories>
+      <AdditionalIncludeDirectories>C:\Program Files\irrKlang\include;C:\Users\abdel\Desktop\my stuff\Programming &amp; Development\Game Development\Learning\Learn-OpenGL\External Libraries\Assimp\include;C:\Users\abdel\Desktop\my stuff\Programming &amp; Development\Game Development\Learning\Learn-OpenGL\glm;</AdditionalIncludeDirectories>
     </ClCompile>
     <Link>
       <SubSystem>Console</SubSystem>
       <GenerateDebugInformation>true</GenerateDebugInformation>
-      <AdditionalDependencies>glfw3.lib;opengl32.lib;assimp-vc143-mtd.lib;$(CoreLibraryDependencies);%(AdditionalDependencies)</AdditionalDependencies>
+      <AdditionalDependencies>glfw3.lib;opengl32.lib;freetype.lib;irrKlang.lib;assimp-vc143-mtd.lib;$(CoreLibraryDependencies);%(AdditionalDependencies)</AdditionalDependencies>
+      <AdditionalLibraryDirectories>C:\Program Files\irrKlang\lib\Winx64-visualStudio;%(AdditionalLibraryDirectories)</AdditionalLibraryDirectories>
     </Link>
   </ItemDefinitionGroup>
   <ItemDefinitionGroup Condition="'$(Configuration)|$(Platform)'=='Release|x64'">
@@ -179,14 +189,15 @@
       <SDLCheck>true</SDLCheck>
       <PreprocessorDefinitions>NDEBUG;_CONSOLE;%(PreprocessorDefinitions)</PreprocessorDefinitions>
       <ConformanceMode>true</ConformanceMode>
-      <AdditionalIncludeDirectories>C:\Users\abdel\Desktop\my stuff\Programming &amp; Development\Game Development\Learning\Learn-OpenGL\External Libraries\Assimp\include;C:\Users\abdel\Desktop\my stuff\Programming &amp; Development\Game Development\Learning\Learn-OpenGL\glm;C:\Users\abdel\Documents\libraries\glfw-3.4.bin.WIN64\glfw-3.4.bin.WIN64\include;%(AdditionalIncludeDirectories)</AdditionalIncludeDirectories>
+      <AdditionalIncludeDirectories>C:\Program Files\irrKlang\include;C:\Users\abdel\Desktop\my stuff\Programming &amp; Development\Game Development\Learning\Learn-OpenGL\External Libraries\Assimp\include;C:\Users\abdel\Desktop\my stuff\Programming &amp; Development\Game Development\Learning\Learn-OpenGL\glm;C:\Users\abdel\Documents\libraries\glfw-3.4.bin.WIN64\glfw-3.4.bin.WIN64\include;%(AdditionalIncludeDirectories)</AdditionalIncludeDirectories>
     </ClCompile>
     <Link>
       <SubSystem>Console</SubSystem>
       <EnableCOMDATFolding>true</EnableCOMDATFolding>
       <OptimizeReferences>true</OptimizeReferences>
       <GenerateDebugInformation>true</GenerateDebugInformation>
-      <AdditionalDependencies>glfw3.lib;opengl32.lib;assimp-vc143-mtd.lib;glfw3.lib;opengl32.lib;%(AdditionalDependencies)</AdditionalDependencies>
+      <AdditionalDependencies>glfw3.lib;opengl32.lib;freetype.lib;irrKlang.lib;assimp-vc143-mtd.lib;glfw3.lib;opengl32.lib;%(AdditionalDependencies)</AdditionalDependencies>
+      <AdditionalLibraryDirectories>C:\Program Files\irrKlang\lib\Winx64-visualStudio;%(AdditionalLibraryDirectories)</AdditionalLibraryDirectories>
     </Link>
   </ItemDefinitionGroup>
   <Import Project="$(VCTargetsPath)\Microsoft.Cpp.targets" />

@@ -93,6 +93,7 @@ void key_callback(GLFWwindow* window, int key, int scancode, int action, int mod
 		else if (action == GLFW_RELEASE)
 		{
 			breakout.mKeys[key] = false;
+			breakout.mKeysProcessed[key] = false;
 		}
 	}
 }

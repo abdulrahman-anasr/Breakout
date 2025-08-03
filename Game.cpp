@@ -1,6 +1,7 @@
 #include "Game.h"
 
-Game::Game(unsigned int width, unsigned int height) : mState(GAME_ACTIVE), mKeys() , mWidth(width) , mHeight(height)
+
+Game::Game(unsigned int width, unsigned int height) : mState(GAME_MENU), mKeys() , mKeysProcessed(), mWidth(width), mHeight(height), mLives(3)
 {
 
 }
@@ -13,12 +14,15 @@ Game::~Game()
 PostProcessor* effects;
 float shakeTime = 0.0f;
 
+ISoundEngine* SoundEngine = createIrrKlangDevice();
 
 SpriteRenderer* renderer;
 
 GameObject* player;
 
 ParticleGenerator* generator;
+
+TextRenderer* textRenderer;
 
 const glm::vec2 PLAYER_SIZE(100.0f, 20.0f);
 const float PLAYER_VELOCITY(500.0f);
@@ -83,9 +87,68 @@ Collision checkCollision(BallObject& one, GameObject& two)
 	}
 }
 
+bool shouldSpawn(unsigned int chance)
+{
+	unsigned int random = rand() % chance;
+	return random == 0;
+
+}
+
+bool isOtherPowerUpActive(std::vector<PowerUp> powerUps, std::string type)
+{
+	for (const PowerUp& powerUp : powerUps)
+	{
+		if (powerUp.mActivated)
+		{
+			if (powerUp.mType == type)
+				return true;
+		}
+	}
+
+	return false;
+}
+
+void activatePowerUp(PowerUp& powerUp)
+{
+	if (powerUp.mType == "speed")
+	{
+		ball->mVelocity *= 1.2;
+	}
+	else if(powerUp.mType == "sticky")
+	{
+		ball->mSticky = true;
+		player->mColor = glm::vec3(1.0f, 0.5f, 1.0f);
+	}
+	else if (powerUp.mType == "pass-through")
+	{
+		ball->mPassthrough = true;
+		ball->mColor = glm::vec3(1.0f, 0.5f, 0.5f);
+	}
+	else if (powerUp.mType == "pad_size_increase")
+	{
+		player->mSize.x += 50;
+	}
+	else if (powerUp.mType == "confuse")
+	{
+		if (!effects->mChaos)
+		{
+			effects->mConfuse = true;
+		}
+	}
+	else if (powerUp.mType == "chaos")
+	{
+		if (!effects->mConfuse)
+		{
+			effects->mChaos = true;
+		}
+	}
+}
 
 void Game::init()
 {
+
+
+	SoundEngine->play2D("audio/main.mp3", true);
 	ResourceManager* instance = ResourceManager::getInstance();
 
 	instance->loadShader("spriteShader.vs", "spriteShader.fs", nullptr, "sprite");
@@ -94,6 +157,7 @@ void Game::init()
 
 	instance->loadShader("postprocessing.vs", "postprocessing.fs", nullptr, "effects");
 
+
 	glm::mat4 projection = glm::ortho(0.0f, static_cast<float>(this->mWidth), static_cast<float>(this->mHeight), 0.0f, -1.0f, 1.0f);
 
 	instance->getShader("sprite").use().setInteger("image", 0);
@@ -101,6 +165,7 @@ void Game::init()
 
 	instance->getShader("particle").use().setInteger("sprite", 0);
 	instance->getShader("particle").use().setMat4("projection", projection);
+
 	
 	renderer = new SpriteRenderer(instance->getShader("sprite"));
 
@@ -117,6 +182,16 @@ void Game::init()
 	instance->loadTexture("textures/paddle.png", true, "paddle");
 
 	instance->loadTexture("textures/particle.png", true, "particle");
+
+	instance->loadTexture("textures/powerup_sticky.png", true, "tex_sticky");
+	instance->loadTexture("textures/powerup_chaos.png", true, "tex_chaos");
+	instance->loadTexture("textures/powerup_confuse.png", true, "tex_confuse");
+	instance->loadTexture("textures/powerup_speed.png", true, "tex_speed");
+	instance->loadTexture("textures/powerup_passthrough.png", true, "tex_passthrough");
+	instance->loadTexture("textures/powerup_increase.png", true, "tex_increase");
+
+	textRenderer = new TextRenderer(mWidth, mHeight);
+	textRenderer->load("fonts/breakout.ttf", 24);
 
 	glm::vec2 playerPos = glm::vec2(mWidth / 2.0f - PLAYER_SIZE.x / 2.0f, mHeight - PLAYER_SIZE.y);
 	player = new GameObject(playerPos, PLAYER_SIZE, instance->getTexture("paddle"));
@@ -148,6 +223,8 @@ void Game::update(float deltaTime)
 
 	this->doCollisions();
 
+	this->updatePowerups(deltaTime);
+
 	generator->update(deltaTime, *ball, 2, glm::vec2(ball->mRadius / 2.0f));
 
 	if (shakeTime > 0.0f)
@@ -161,13 +238,48 @@ void Game::update(float deltaTime)
 
 	if (ball->mPosition.y >= mHeight)
 	{
+		--mLives;
+
+		if (mLives == 0)
+		{
+			resetLevel();
+			mState = GAME_MENU;
+		}
+		resetPlayer();
+	}
+
+	if (mState == GAME_ACTIVE && mLevels[mLevel].isCompleted())
+	{
 		resetLevel();
 		resetPlayer();
+		effects->mChaos = true;
+		mState = GAME_WIN;
 	}
 }
 
 void Game::processInput(float deltaTime)
 {
+	if (mState == GAME_MENU)
+	{
+		if (mKeys[GLFW_KEY_ENTER] && !mKeysProcessed[GLFW_KEY_ENTER] )
+		{
+			mState = GAME_ACTIVE;
+			mKeysProcessed[GLFW_KEY_ENTER] = true;
+		}
+		if (mKeys[GLFW_KEY_W] && !mKeysProcessed[GLFW_KEY_W])
+		{
+			mLevel = (mLevel + 1) % 4;
+			mKeysProcessed[GLFW_KEY_W] = true;
+		}
+		if (mKeys[GLFW_KEY_S] && !mKeysProcessed[GLFW_KEY_S])
+		{
+			if (mLevel > 0)
+				mLevel--;
+			else
+				mLevel = 3;
+			mKeysProcessed[GLFW_KEY_S] = true;
+		}
+	}
 	if (mState == GAME_ACTIVE)
 	{
 		float velocity = PLAYER_VELOCITY * deltaTime;
@@ -201,12 +313,23 @@ void Game::processInput(float deltaTime)
 			ball->mStuck = false;
 		}
 	}
+	if (mState == GAME_WIN)
+	{
+		if (mKeys[GLFW_KEY_ENTER])
+		{
+			mKeysProcessed[GLFW_KEY_ENTER] = true;
+			effects->mChaos = false;
+			mState = GAME_MENU;
+		}
+	}
 }
 
 void Game::render()
 {
 	ResourceManager* instance = ResourceManager::getInstance();
-	if (mState == GAME_ACTIVE)
+
+
+	if (mState == GAME_ACTIVE || mState == GAME_MENU || mState == GAME_WIN)
 	{
 		effects->beginRender();
 		renderer->drawSprite(instance->getTexture("background"), glm::vec2(0.0f, 0.0f), glm::vec2(mWidth, mHeight), 0.0f);
@@ -215,9 +338,34 @@ void Game::render()
 
 		generator->draw();
 
+		for (PowerUp& powerUp : mPowerups)
+		{
+			if (!powerUp.mDestroyed)
+			{
+				powerUp.draw(*renderer);
+			}
+		}
+
 		ball->draw(*renderer);
+
+
 		effects->endRender();
 		effects->render(glfwGetTime());
+
+		std::stringstream ss; ss << mLives;
+		textRenderer->renderText("Lives: " + ss.str(), 5.0f, 5.0f, 2.0f);
+
+	}
+	if(mState == GAME_MENU)
+	{
+		textRenderer->renderText("Press ENTER To Start", 250.0f, mHeight / 2, 1.0f);
+		textRenderer->renderText("Press W or S to select Level", 245.0f, mHeight / 2 + 20.0f, 0.75f);
+	}
+	if (mState == GAME_WIN)
+	{
+		textRenderer->renderText("YOU WON!!!", mWidth / 2 - 150, mHeight / 2 - 20, 1.0, glm::vec3(0.0, 1.0, 0.0));
+		textRenderer->renderText("Press ENTER to retry or ESC to quit", 130.0, mHeight / 2.0f + 20, 1.0,
+			glm::vec3(1.0, 1.0, 0.0));
 	}
 }
 
@@ -233,10 +381,13 @@ void Game::doCollisions()
 			{
 				if (!box.mSolid)
 				{
+					SoundEngine->play2D("audio/bleep.mp3", false);
+					spawnPowerups(box);
 					box.mDestroyed = true;
 				}
 				else
 				{
+					SoundEngine->play2D("audio/solid.wav", false);
 					effects->mShake = true;
 					shakeTime = 0.5f;
 				}
@@ -244,33 +395,36 @@ void Game::doCollisions()
 				Direction dir = std::get<1>(collision);
 				glm::vec2 diffVector = std::get<2>(collision);
 
-				if (dir == LEFT || dir == RIGHT)
+				if (!(ball->mPassthrough && !box.mSolid))
 				{
-					ball->mVelocity.x = -ball->mVelocity.x;
-
-					float penetration = ball->mRadius - std::abs(diffVector.x);
-
-					if (dir == LEFT)
+					if (dir == LEFT || dir == RIGHT)
 					{
-						ball->mPosition.x += penetration;
+						ball->mVelocity.x = -ball->mVelocity.x;
+
+						float penetration = ball->mRadius - std::abs(diffVector.x);
+
+						if (dir == LEFT)
+						{
+							ball->mPosition.x += penetration;
+						}
+						else
+						{
+							ball->mPosition.x -= penetration;
+						}
 					}
 					else
 					{
-						ball->mPosition.x -= penetration;
-					}
-				}
-				else
-				{
-					ball->mVelocity.y = -ball->mVelocity.y;
+						ball->mVelocity.y = -ball->mVelocity.y;
 
-					float penetration = ball->mRadius - std::abs(diffVector.y);
-					if (dir == UP)
-					{
-						ball->mPosition.y -= penetration;
-					}
-					else
-					{
-						ball->mPosition.y += penetration;
+						float penetration = ball->mRadius - std::abs(diffVector.y);
+						if (dir == UP)
+						{
+							ball->mPosition.y -= penetration;
+						}
+						else
+						{
+							ball->mPosition.y += penetration;
+						}
 					}
 				}
 			}
@@ -280,6 +434,9 @@ void Game::doCollisions()
 	Collision result = checkCollision(*ball, *player);
 	if (!ball->mStuck && std::get<0>(result))
 	{
+
+		ball->mStuck = ball->mSticky;
+
 		float centerBoard = player->mPosition.x + player->mSize.x / 2.0f;
 		float distance = (ball->mPosition.x + ball->mRadius) - centerBoard;
 		float percentage = distance / (player->mSize.x / 2.0f);
@@ -290,10 +447,29 @@ void Game::doCollisions()
 		ball->mVelocity.y = -1.0f * std::abs(ball->mVelocity.y);
 		ball->mVelocity = glm::normalize(ball->mVelocity) * glm::length(oldVelocity);
 	}
+
+	for (PowerUp& powerUp : mPowerups)
+	{
+		if (!powerUp.mDestroyed)
+		{
+			if (powerUp.mPosition.y >= mHeight)
+			{
+				powerUp.mDestroyed = true;
+			}
+			if (checkCollision(*player, powerUp))
+			{
+				SoundEngine->play2D("audio/powerup.wav", false);
+				activatePowerUp(powerUp);
+				powerUp.mDestroyed = true;
+				powerUp.mActivated = true;
+			}
+		}
+	}
 }
 
 void Game::resetLevel()
 {
+	mLives = 3;
 	if (this->mLevel == 0)
 	{
 		this->mLevels[0].load("levels/one.level", this->mWidth, this->mHeight / 2);
@@ -318,4 +494,102 @@ void Game::resetPlayer()
 	player->mPosition = glm::vec2(this->mWidth / 2.0f - PLAYER_SIZE.x / 2.0f, this->mHeight - PLAYER_SIZE.y);
 	ball->reset(player->mPosition + glm::vec2(PLAYER_SIZE.x / 2.0f - BALL_RADIUS, -(BALL_RADIUS * 2.0f)), INITIAL_BALL_VELOCITY);
 
+}
+
+void Game::spawnPowerups(GameObject& block)
+{
+	ResourceManager* instance = ResourceManager::getInstance();
+	if (shouldSpawn(75))
+	{
+		std::cout << "Spawned powerup" << std::endl;
+		mPowerups.push_back(
+			PowerUp("speed", glm::vec3(0.5f, 0.5f, 1.0f), 0.0f, block.mPosition,
+				instance->getTexture("tex_speed")));
+	}
+
+	if (shouldSpawn(75))
+	{
+		std::cout << "Spawned powerup" << std::endl;
+		mPowerups.push_back(PowerUp("sticky" , glm::vec3(1.0f , 0.5f , 1.0f) , 20.0f , block.mPosition , 
+			instance->getTexture("tex_sticky")));
+	}
+
+	if (shouldSpawn(75))
+	{
+		std::cout << "Spawned powerup" << std::endl;
+		mPowerups.push_back(PowerUp("pass-through", glm::vec3(0.5f, 1.0f, 0.5f), 10.0f, block.mPosition,
+			instance->getTexture("tex_passthrough")));
+	}
+
+	if (shouldSpawn(75))
+	{
+		std::cout << "Spawned powerup" << std::endl;
+		mPowerups.push_back(PowerUp("pad_size_increase", glm::vec3(1.0f, 0.6f, 0.4f), 0.0f, block.mPosition,
+			instance->getTexture("tex_increase")));
+	}
+
+	if (shouldSpawn(15))
+	{
+		std::cout << "Spawned powerup" << std::endl;
+		mPowerups.push_back(PowerUp("confuse", glm::vec3(1.0f, 0.3f, 0.3f), 15.0f, block.mPosition,
+			instance->getTexture("tex_confuse")));
+	}
+
+	if (shouldSpawn(15))
+	{
+		std::cout << "Spawned powerup" << std::endl;
+		mPowerups.push_back(PowerUp("chaos", glm::vec3(0.9f, 0.25f, 0.25f), 15.0f, block.mPosition,
+			instance->getTexture("tex_chaos")));
+	}
+}
+
+void Game::updatePowerups(float deltaTime)
+{
+	for (PowerUp& powerUp : mPowerups)
+	{
+		powerUp.mPosition += powerUp.mVelocity * deltaTime;
+		if (powerUp.mActivated)
+		{
+			powerUp.mDuration -= deltaTime;
+
+			if (powerUp.mDuration <= 0.0f)
+			{
+				powerUp.mActivated = false;
+
+				if (powerUp.mType == "sticky")
+				{
+					if (!isOtherPowerUpActive(mPowerups, "sticky"))
+					{
+						ball->mSticky = false;
+						player->mColor = glm::vec3(1.0f);
+					}
+				}
+				else if (powerUp.mType == "pass-through")
+				{
+					if (!isOtherPowerUpActive(mPowerups, "pass-through"))
+					{
+						ball->mPassthrough = false;
+						ball->mColor = glm::vec3(1.0f);
+					}
+				}
+				else if (powerUp.mType == "confuse")
+				{
+					if (!isOtherPowerUpActive(mPowerups, "confuse"))
+					{
+						effects->mConfuse = false;
+					}
+				}
+				else if (powerUp.mType == "chaos")
+				{
+					if (!isOtherPowerUpActive(mPowerups, "chaos"))
+					{
+						effects->mChaos = false;
+					}
+				}
+			}
+		}
+	}
+
+	this->mPowerups.erase(std::remove_if(this->mPowerups.begin(), this->mPowerups.end(),
+		[](const PowerUp& powerUp) { return powerUp.mDestroyed && !powerUp.mActivated; }), this->mPowerups.end());
 }

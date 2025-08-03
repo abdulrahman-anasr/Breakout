@@ -5,7 +5,8 @@ class BallObject : public GameObject {
 public:
 	float mRadius;
 	bool mStuck;
-
+	bool mSticky;
+	bool mPassthrough;
 	BallObject();
 
 	BallObject(glm::vec2 pos, float radius, glm::vec2 velocity, Texture2D sprite);
